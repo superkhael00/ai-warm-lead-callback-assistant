@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Warm-Lead Callback Assistant - Automation Case Study</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1b2430; --muted:#5b6675; --line:#dfe3e9;
+  --brand:#0e6b8f; --brand-ink:#ffffff; --good:#157347; --warn:#9a6700; --bad:#b42318; --info:#1d4ed8;
+  --chip-bg:#eef2f6;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#10151b; --card:#18202a; --ink:#e8edf3; --muted:#9aa7b6; --line:#2b3643; --chip-bg:#222c38; --brand:#3aa7d1; --brand-ink:#06222e; --good:#4cc38a; --warn:#e3b341; --bad:#ff7b72; --info:#79a8ff;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--brand)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+header.site{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header.site .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+header.site .brand{font-weight:700;margin-right:auto}
+header.site nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+header.site nav a{text-decoration:none;color:var(--muted)}
+header.site nav a:hover{color:var(--brand)}
+.hero{padding:42px 0 26px}
+.hero h1{font-size:clamp(26px,5vw,40px);line-height:1.15;margin:0 0 12px}
+.hero p.lead{font-size:18px;color:var(--muted);max-width:760px;margin:0 0 18px}
+.disclose{display:inline-block;background:var(--chip-bg);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;color:var(--muted);margin-bottom:16px}
+.btn{display:inline-block;background:var(--brand);color:var(--brand-ink);border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.btn.small{padding:6px 10px;font-size:14px}
+section{padding:30px 0;border-top:1px solid var(--line);scroll-margin-top:64px}
+section h2{margin:0 0 10px;font-size:26px}
+section h3{margin:18px 0 6px;font-size:18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin-top:0}
+.muted{color:var(--muted)}
+.kpi{font-size:28px;font-weight:700;color:var(--brand)}
+.math{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--chip-bg);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.flow .box{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.flow .box b{display:block;margin-bottom:2px}
+.flow .arrow{align-self:center;color:var(--muted);font-weight:700}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+table.t th{color:var(--muted);font-weight:600}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pass{color:var(--good);font-weight:600}
+.nottested{color:var(--warn);font-weight:600}
+ul.tight{margin:6px 0 0;padding-left:20px}
+ol.steps{padding-left:22px;margin:6px 0 0}
+footer{padding:26px 0 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+
+/* ---------- interactive demo (prefixed with dm- so styles cannot leak) ---------- */
+#try{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dm-banner{background:var(--chip-bg);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:10px 12px;font-size:14px;margin:10px 0 14px}
+.dm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.dm-tab{background:var(--chip-bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+.dm-tab[aria-selected="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+.dm-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.dm-main,.dm-side{min-width:0}
+.dm-panel{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.dm-panel h4{margin:0 0 8px;font-size:15px}
+.dm-role{font-size:15px;margin:0 0 10px}
+.dm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dm-row label{font-size:14px;color:var(--muted)}
+.dm-row select,.dm-row input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+.dm-table{width:100%;border-collapse:collapse;font-size:13px}
+.dm-table th,.dm-table td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:middle}
+.dm-table th{color:var(--muted);font-weight:600}
+.dm-table input[type=text]{width:140px}
+.dm-chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;background:var(--chip-bg);border:1px solid var(--line);white-space:nowrap}
+.dm-chip.New{color:var(--info)} .dm-chip.Queued{color:var(--warn)} .dm-chip.Called{color:var(--good)}
+.dm-chip.CallbackRequested{color:var(--good);border-color:var(--good)} .dm-chip.DoNotCall{color:var(--bad);border-color:var(--bad)} .dm-chip.Failed{color:var(--bad)}
+.dm-log{max-height:300px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.dm-log div{padding:3px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
+.dm-log .dm-n{color:var(--muted)}
+.dm-steps{margin:6px 0 0;padding-left:18px;font-size:14px}
+.dm-steps li{margin:2px 0;overflow-wrap:anywhere}
+.dm-mail{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);margin-bottom:8px;font-size:13px;overflow-wrap:anywhere}
+.dm-mail b{display:block}
+.dm-empty{color:var(--muted);font-size:13px}
+.dm-err{color:var(--bad);font-weight:600}
+.dm-foot{font-size:13px;color:var(--muted);margin-top:8px}
+
+@media (max-width:900px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dm-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
+  .flow .arrow{display:none}
+  header.site nav{font-size:13px;gap:10px}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <span class="brand">AI Warm-Lead Callback Assistant</span>
+    <nav aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#tested">Tested</a>
+      <a href="#try">Try it</a>
+      <a href="#process">How I work</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap hero">
+  <span class="disclose">Demo built on sample data. Sample HVAC Co is a fictional business.</span>
+  <h1>Call every warm enquiry within minutes, and write down every result</h1>
+  <p class="lead">An n8n automation that reads new leads from a Google Sheet, checks consent, phone format, the block list and calling hours, then has an AI voice assistant phone them. Every result lands in one log, stop requests are never called again, and the owner is emailed for interested people and safety concerns.</p>
+  <a class="btn" href="#try">Try the interactive demo &rarr;</a>
+</div>
+
+<section id="problem">
+  <div class="wrap">
+    <h2>The business problem</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>What a small HVAC business told me (sample scenario)</h3>
+        <ul class="tight">
+          <li>Website enquiries sit in the inbox until someone has a free hour.</li>
+          <li>Staff phone, get no answer, and the attempt is not written down.</li>
+          <li>The owner does not want a robot quoting prices or arguing with people.</li>
+          <li>Anyone who says "stop" must never be called again.</li>
+          <li>A gas smell or similar emergency must reach the owner straight away.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Illustrative time and cost (assumptions, not results)</h3>
+        <div class="math">25 enquiries/week x 8 min = 200 min = 3.33 h<br>3.33 h x AUD 35 x 52 weeks = AUD 6,067 / year today<br><br>25 x 30% = 7.5 follow-ups x 10 min = 1.25 h<br>1.25 h x AUD 35 x 52 = AUD 2,275 / year with the assistant<br><br>Staff time freed: AUD 3,792 / year<br>Call cost: 25 x 1.5 min x USD 0.113 x 52 = about USD 220 / year</div>
+        <p class="muted" style="font-size:14px;margin-bottom:0">Every number above is an assumption to be replaced with a real client's figures. These are not results from any client.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="muted">One n8n workflow with two entry points and an error path. Both entry points use the same Google Sheet and the same rules, so they stay in one workflow.</p>
+    <h3>Entry A: start calls (every 5 minutes)</h3>
+    <div class="flow">
+      <div class="box"><b>1. Read leads</b>Rows with status New</div><div class="arrow">&rarr;</div>
+      <div class="box"><b>2. Check rules</b>Valid phone, consent = Yes, not blocked, Mon to Fri 9 to 18</div><div class="arrow">&rarr;</div>
+      <div class="box"><b>3. Start call</b>Voice assistant phones the lead</div><div class="arrow">&rarr;</div>
+      <div class="box"><b>4. Record</b>Status Queued, or the skip reason in the Call Log</div>
+    </div>
+    <h3>Entry B: process results (when a call is analysed)</h3>
+    <div class="flow">
+      <div class="box"><b>1. Receive</b>Webhook from the voice platform</div><div class="arrow">&rarr;</div>
+      <div class="box"><b>2. Filter</b>Only the "analysed" event, repeats dropped</div><div class="arrow">&rarr;</div>
+      <div class="box"><b>3. Log</b>One row in the Call Log</div><div class="arrow">&rarr;</div>
+      <div class="box"><b>4. Act</b>Update the lead, add stop requests to the Block List, email the owner when needed</div>
+    </div>
+    <div class="grid g4" style="margin-top:16px">
+      <div class="card"><h3>Safe script</h3><p class="muted" style="margin:0">Never claims to be a person, never quotes prices, never pushes, stops when asked.</p></div>
+      <div class="card"><h3>Owner alerts</h3><p class="muted" style="margin:0">Email for Interested, Callback requested and Safety concern.</p></div>
+      <div class="card"><h3>Error path</h3><p class="muted" style="margin:0">A failed call start or any failed run emails the owner.</p></div>
+      <div class="card"><h3>Tools</h3><p class="muted" style="margin:0">n8n, Retell AI, Google Sheets, Gmail.</p></div>
+    </div>
+    <h3>Before and after</h3>
+    <div class="grid g2">
+      <div class="card"><b>Before</b><ul class="tight"><li>Enquiries wait for a free hour</li><li>Call attempts are not recorded</li><li>No single list of people who said stop</li></ul></div>
+      <div class="card"><b>After (design goal)</b><ul class="tight"><li>First call attempt within minutes in business hours</li><li>Every call result in one log</li><li>Block List checked before every call</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="tested">
+  <div class="wrap">
+    <h2>What was tested</h2>
+    <p class="muted">Tested on sample data in December 2026 using web test calls. Items that need a real phone number were not tested.</p>
+    <div class="tablewrap">
+    <table class="t">
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Script uses the lead's name, enquiry and source</td><td class="pass">Passed</td></tr>
+        <tr><td>Stop request logged as Do not call</td><td class="pass">Passed</td></tr>
+        <tr><td>Emergency (gas smell): safe advice given, owner emailed</td><td class="pass">Passed</td></tr>
+        <tr><td>Wrong person, not interested, no answer</td><td class="pass">Passed</td></tr>
+        <tr><td>Callback request: time captured, owner emailed</td><td class="pass">Passed</td></tr>
+        <tr><td>Call result reaches n8n and the Call Log</td><td class="pass">Passed</td></tr>
+        <tr><td>Starting a call from the Sheet (needs a real outbound phone number)</td><td class="nottested">Not tested</td></tr>
+        <tr><td>Block List and lead-status update from a live call (web test calls carry no phone number or lead ID)</td><td class="nottested">Reviewed, not run live</td></tr>
+        <tr><td>Dropping a real repeated result</td><td class="nottested">Built, not yet observed</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <h2>Try it: you are the owner</h2>
+    <div class="dm-banner"><b>Browser simulation with fictional data.</b> It is not connected to any real app. It never calls anyone and never sends email. The real system runs these same steps in n8n, with Retell AI for the calls and Google Sheets for the data. The call-start step is simulated because it was not tested with a real phone number.</div>
+
+    <div class="dm-tabs" role="tablist">
+      <button class="dm-tab" role="tab" id="dm-tab-1" aria-selected="true" aria-controls="dm-p1">1. The 5-minute lead check</button>
+      <button class="dm-tab" role="tab" id="dm-tab-2" aria-selected="false" aria-controls="dm-p2">2. A call just finished</button>
+      <button class="btn ghost small" id="dm-reset" type="button" style="margin-left:auto">Reset demo</button>
+    </div>
+
+    <div class="dm-layout">
+      <div class="dm-main">
+
+        <div id="dm-p1" role="tabpanel">
+          <p class="dm-role"><b>Your job:</b> you are the owner. Four enquiries are waiting in your Leads sheet. Pick a time, press <i>Run the 5-minute check</i> and watch what the system decides. Then try breaking it: type a wrong phone number, or change a consent to No, and run the check again.</p>
+          <div class="dm-panel">
+            <h4>Leads sheet</h4>
+            <div class="tablewrap">
+            <table class="dm-table" id="dm-leads">
+              <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Consent</th><th>Status</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+            </div>
+            <div class="dm-row">
+              <label for="dm-clock">Time (Sydney):</label>
+              <select id="dm-clock">
+                <option value="mon10">Monday 10:00 (inside calling hours)</option>
+                <option value="sat11">Saturday 11:00 (weekend)</option>
+                <option value="mon19">Monday 19:00 (after hours)</option>
+              </select>
+              <button class="btn small" id="dm-run" type="button">Run the 5-minute check</button>
+              <button class="btn ghost small" id="dm-skip" type="button">Skip to next calling window</button>
+            </div>
+            <p class="dm-foot">Rules, in this order: valid phone (+ and country code), consent = Yes, number not on the Block List, Monday to Friday 9:00 to 18:00. Outside hours nothing changes and the lead is checked again in 5 minutes. For leads set back to New by hand: in the real Sheet you can edit the status cell, and the Block List still protects the number.</p>
+          </div>
+        </div>
+
+        <div id="dm-p2" role="tabpanel" hidden>
+          <p class="dm-role"><b>Your job:</b> you are the owner. Choose how a call ended and press <i>Send the result</i>. See what the workflow writes, who it updates and whether it emails you. Then try the mistakes: send the same result twice, or send a "call started" message.</p>
+          <div class="dm-panel">
+            <h4>A call finished</h4>
+            <div class="dm-row">
+              <label for="dm-scn">What happened on the call?</label>
+              <select id="dm-scn">
+                <option value="stop">Caller asked to be taken off the list</option>
+                <option value="emergency">Caller mentioned a gas smell</option>
+                <option value="wrong">Wrong person</option>
+                <option value="notint">Not interested</option>
+                <option value="callback">Asked for a callback tomorrow at 10</option>
+                <option value="interested">Interested</option>
+                <option value="noanswer">Hung up straight away</option>
+                <option value="dialfail">Call could not connect</option>
+              </select>
+            </div>
+            <div class="dm-row">
+              <label for="dm-link">Which lead was it?</label>
+              <select id="dm-link">
+                <option value="">None (a web test call has no lead and no phone number)</option>
+                <option value="L001">L001 (phone call)</option>
+                <option value="L002">L002 (phone call)</option>
+                <option value="L003">L003 (phone call)</option>
+                <option value="L004">L004 (phone call)</option>
+              </select>
+            </div>
+            <div class="dm-row">
+              <button class="btn small" id="dm-send" type="button">Send the result</button>
+              <button class="btn ghost small" id="dm-again" type="button">Send the same result again</button>
+              <button class="btn ghost small" id="dm-started" type="button">Send a "call started" message</button>
+            </div>
+            <h4 style="margin-top:12px">What the workflow did</h4>
+            <ol class="dm-steps" id="dm-steps"><li class="dm-empty">Nothing yet.</li></ol>
+          </div>
+          <div class="dm-panel">
+            <h4>Your Leads (status)</h4>
+            <div class="tablewrap"><table class="dm-table" id="dm-leads2"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="dm-panel">
+          <h4>Call Log (sheet tab)</h4>
+          <div class="tablewrap"><table class="dm-table" id="dm-logt"><thead><tr><th>Lead</th><th>Outcome</th><th>Summary</th><th>Next step</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="dm-panel">
+          <h4>Block List (sheet tab)</h4>
+          <div id="dm-block"></div>
+        </div>
+      </div>
+
+      <aside class="dm-side">
+        <div class="dm-panel">
+          <h4>Your inbox (alert emails)</h4>
+          <div id="dm-inbox"><div class="dm-empty">No emails yet.</div></div>
+        </div>
+        <div class="dm-panel">
+          <h4>Audit log</h4>
+          <div class="dm-log" id="dm-audit" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+    <p class="dm-foot">In the real system these steps run on a schedule in n8n, and the team works in Google Sheets and email.</p>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <h2>How I work with clients</h2>
+    <div class="grid g3">
+      <div class="card"><h3>1. Discovery</h3><p class="muted" style="margin:0">Seven questions, a written summary of the problem and the numbers behind it.</p></div>
+      <div class="card"><h3>2. Proposal</h3><p class="muted" style="margin:0">Plain-language scope, what is not included, timeline by phase, payment terms.</p></div>
+      <div class="card"><h3>3. Access</h3><p class="muted" style="margin:0">Client-owned accounts, keys entered by the client, sample data, one approver.</p></div>
+      <div class="card"><h3>4. Build</h3><p class="muted" style="margin:0">Phase by phase, with a demo checkpoint before real data is used.</p></div>
+      <div class="card"><h3>5. Turnover</h3><p class="muted" style="margin:0">Owner guide, system documentation, recorded handover, completion report.</p></div>
+      <div class="card"><h3>6. Support</h3><p class="muted" style="margin:0">30 days of bug fixes, then a retainer or per-issue support.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Demo built on sample data. Calling, consent and recording rules differ by country; this page is not legal advice.</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var E164 = /^\+[1-9]\d{7,14}$/;
+  var CLOCKS = {mon10:"Mon 10:00", sat11:"Sat 11:00", mon19:"Mon 19:00"};
+  var state;
+
+  function freshState(){
+    return {
+      clock:"mon10",
+      leads:[
+        {id:"L001", name:"Sample Lead One",  phone:"+61400000001", consent:"Yes", status:"New"},
+        {id:"L002", name:"Sample Lead Two",  phone:"+61400000002", consent:"Yes", status:"New"},
+        {id:"L003", name:"Sample Lead Three",phone:"+61400000003", consent:"No",  status:"New"},
+        {id:"L004", name:"Sample Lead Four", phone:"+61400000004", consent:"Yes", status:"New"}
+      ],
+      block:[{phone:"+61400000004", reason:"Sample: asked not to be called"}],
+      log:[], inbox:[], audit:[], seen:{}, nextCall:1, step:0, lastEvent:null
+    };
+  }
+
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function chipClass(s){return s.split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1);}).join("");}
+  function leadById(id){for(var i=0;i<state.leads.length;i++){if(state.leads[i].id===id){return state.leads[i];}}return null;}
+  function isBlocked(p){for(var i=0;i<state.block.length;i++){if(state.block[i].phone===p){return true;}}return false;}
+  function say(msg){state.step++;state.audit.push({n:state.step,c:CLOCKS[state.clock],m:msg});renderAudit();}
+
+  /* ---------- rendering ---------- */
+  function renderLeads(){
+    var tb=$("dm-leads").querySelector("tbody"), h="";
+    state.leads.forEach(function(l){
+      h+="<tr><td>"+l.id+"</td><td>"+esc(l.name)+"</td>"+
+        '<td><input type="text" data-phone="'+l.id+'" value="'+esc(l.phone)+'" aria-label="Phone for '+l.id+'"></td>'+
+        '<td><select data-consent="'+l.id+'" aria-label="Consent for '+l.id+'"><option'+(l.consent==="Yes"?" selected":"")+'>Yes</option><option'+(l.consent==="No"?" selected":"")+'>No</option></select></td>'+
+        '<td><span class="dm-chip '+chipClass(l.status)+'">'+l.status+"</span></td>"+
+        '<td>'+(l.status!=="New"?'<button class="btn ghost small" data-new="'+l.id+'" type="button">Set back to New</button>':"")+"</td></tr>";
+    });
+    tb.innerHTML=h;
+    var tb2=$("dm-leads2").querySelector("tbody"), h2="";
+    state.leads.forEach(function(l){
+      h2+="<tr><td>"+l.id+"</td><td>"+esc(l.name)+"</td><td>"+esc(l.phone)+'</td><td><span class="dm-chip '+chipClass(l.status)+'">'+l.status+"</span></td></tr>";
+    });
+    tb2.innerHTML=h2;
+  }
+  function renderLog(){
+    var tb=$("dm-logt").querySelector("tbody");
+    if(!state.log.length){tb.innerHTML='<tr><td colspan="4" class="dm-empty">No rows yet.</td></tr>';return;}
+    tb.innerHTML=state.log.map(function(r){return "<tr><td>"+esc(r.lead||"(none)")+"</td><td>"+esc(r.outcome||"(blank)")+"</td><td>"+esc(r.summary)+"</td><td>"+esc(r.next||"")+"</td></tr>";}).join("");
+  }
+  function renderBlock(){
+    $("dm-block").innerHTML=state.block.length?state.block.map(function(b){return '<div class="dm-mail"><b>'+esc(b.phone)+"</b>"+esc(b.reason)+"</div>";}).join(""):'<div class="dm-empty">Empty.</div>';
+  }
+  function renderInbox(){
+    $("dm-inbox").innerHTML=state.inbox.length?state.inbox.map(function(m){return '<div class="dm-mail"><b>'+esc(m.subject)+"</b>"+esc(m.body)+"</div>";}).join(""):'<div class="dm-empty">No emails yet.</div>';
+  }
+  function renderAudit(){
+    var el=$("dm-audit");
+    el.innerHTML=state.audit.map(function(a){return '<div><span class="dm-n">#'+a.n+" "+a.c+"</span> "+esc(a.m)+"</div>";}).join("");
+    el.scrollTop=el.scrollHeight;
+  }
+  function renderAll(){renderLeads();renderLog();renderBlock();renderInbox();renderAudit();$("dm-clock").value=state.clock;}
+
+  /* ---------- tab 1: the 5-minute check (same rules as the real workflow) ---------- */
+  function decide(l){
+    var phone=String(l.phone||"").trim();
+    if(!E164.test(phone)){return {d:"skip_invalid",reason:"Skipped: phone number is not valid E.164"};}
+    if(l.consent!=="Yes"){return {d:"skip_consent",reason:"Skipped: no consent noted for this lead"};}
+    if(isBlocked(phone)){return {d:"skip_blocked",reason:"Skipped: number is on the block list"};}
+    if(state.clock!=="mon10"){return {d:"wait_hours",reason:"Outside calling hours (Mon-Fri 9-18, Australia/Sydney); will retry"};}
+    return {d:"call",reason:""};
+  }
+  function runCheck(){
+    var todo=state.leads.filter(function(l){return l.status==="New";});
+    say("Check started: "+todo.length+" lead(s) with status New.");
+    if(!todo.length){return;}
+    todo.forEach(function(l){
+      var r=decide(l);
+      if(r.d==="call"){
+        l.status="Queued";
+        say(l.id+": call started (simulated). Status set to Queued.");
+      }else if(r.d==="wait_hours"){
+        say(l.id+": "+r.reason+". Status unchanged.");
+      }else{
+        l.status=(r.d==="skip_blocked")?"Do not call":"Failed";
+        state.log.push({lead:l.id,outcome:"Skipped",summary:r.reason,next:""});
+        say(l.id+": "+r.reason+". Status set to "+l.status+". Row added to the Call Log.");
+      }
+    });
+    renderLeads();renderLog();
+  }
+
+  /* ---------- tab 2: a call finished (same rules as Entry B) ---------- */
+  var SCN={
+    stop:{outcome:"Do not call",disc:"agent_hangup",dnc:true,summary:"The caller asked to be taken off the calling list and the assistant confirmed.",cb:""},
+    emergency:{outcome:"Safety concern",disc:"agent_hangup",dnc:false,summary:"The caller mentioned a gas smell. The assistant advised leaving the house and calling emergency services.",cb:""},
+    wrong:{outcome:"Wrong person",disc:"agent_hangup",dnc:false,summary:"The number belongs to someone else. The assistant apologised and ended the call.",cb:""},
+    notint:{outcome:"Not interested",disc:"agent_hangup",dnc:false,summary:"The caller said they are not interested.",cb:""},
+    callback:{outcome:"Callback requested",disc:"user_hangup",dnc:false,summary:"The caller asked for a callback tomorrow morning at 10.",cb:"tomorrow 10:00"},
+    interested:{outcome:"Interested",disc:"user_hangup",dnc:false,summary:"The caller wants to move forward with the enquiry.",cb:""},
+    noanswer:{outcome:"No answer",disc:"user_hangup",dnc:false,summary:"The caller hung up straight after the greeting.",cb:""},
+    dialfail:{outcome:"",disc:"dial_no_answer",dnc:false,summary:"The call did not connect.",cb:""}
+  };
+  function buildEvent(kind){
+    var s=SCN[$("dm-scn").value], lid=$("dm-link").value, lead=lid?leadById(lid):null;
+    var id="call_"+String(state.nextCall).padStart(3,"0");
+    state.nextCall++;
+    return {event:kind,call_id:id,outcome:s.outcome,disc:s.disc,dnc:s.dnc,summary:s.summary,cb:s.cb,
+            lead_id:lead?lead.id:"",lead_name:lead?lead.name:"Sample Lead",phone:lead?lead.phone:""};
+  }
+  function newStatus(ev){
+    var dnc=ev.dnc||ev.outcome==="Do not call";
+    if(dnc){return "Do not call";}
+    if(ev.outcome==="Callback requested"){return "Callback requested";}
+    if(["dial_no_answer","dial_failed","dial_busy","invalid_destination"].indexOf(ev.disc)>=0){return "Failed";}
+    return "Called";
+  }
+  function process(ev){
+    var out=[];
+    function note(t){out.push(t);}
+    if(ev.event!=="call_analyzed"){
+      note("Is Call Analyzed? No. This is a \""+ev.event+"\" message, so the workflow stops here. Nothing is logged.");
+      say(ev.call_id+": \""+ev.event+"\" message ignored.");
+      paintSteps(out);return;
+    }
+    note("Is Call Analyzed? Yes.");
+    if(state.seen[ev.call_id]){
+      note("Skip Duplicate Calls: "+ev.call_id+" was already processed, so this copy is dropped. No second Call Log row and no second email.");
+      say(ev.call_id+": duplicate result dropped.");
+      paintSteps(out);return;
+    }
+    state.seen[ev.call_id]=true;
+    note("Skip Duplicate Calls: new call, continue.");
+    var dnc=ev.dnc||ev.outcome==="Do not call";
+    var st=newStatus(ev);
+    state.log.push({lead:ev.lead_id,outcome:ev.outcome,summary:ev.summary,next:ev.cb?"Call back: "+ev.cb:""});
+    note("Add to Call Log: row added (outcome: "+(ev.outcome||"blank")+").");
+    if(ev.lead_id){
+      var l=leadById(ev.lead_id); if(l){l.status=st;}
+      note("Update Lead Status: "+ev.lead_id+" is now \""+st+"\".");
+    }else{
+      note("Call Linked to a Lead? No lead ID on this call, so no lead is updated.");
+    }
+    if(dnc&&ev.phone){
+      state.block.push({phone:ev.phone,reason:"Asked not to be called again (AI call)"});
+      note("Add to Block List: "+ev.phone+" added.");
+    }else if(dnc){
+      note("Stop Request With a Phone Number? Stop request, but no phone number on this call, so nothing is added to the Block List.");
+    }else{
+      note("Stop Request With a Phone Number? No.");
+    }
+    if(["Interested","Callback requested","Safety concern"].indexOf(ev.outcome)>=0){
+      state.inbox.push({subject:ev.outcome+": "+ev.lead_name+" ("+(ev.lead_id||"no id")+")",body:"Phone: "+(ev.phone||"(none)")+". Callback time: "+(ev.cb||"not given")+". Summary: "+ev.summary});
+      note("Needs Owner Alert? Yes. Email sent to you.");
+    }else{
+      note("Needs Owner Alert? No.");
+    }
+    say(ev.call_id+": "+(ev.outcome||"blank outcome")+" processed.");
+    paintSteps(out);renderAll();
+  }
+  function paintSteps(list){
+    $("dm-steps").innerHTML=list.map(function(t){return "<li>"+esc(t)+"</li>";}).join("");
+  }
+
+  /* ---------- wiring ---------- */
+  function showTab(n){
+    $("dm-p1").hidden=(n!==1);$("dm-p2").hidden=(n!==2);
+    $("dm-tab-1").setAttribute("aria-selected",n===1?"true":"false");
+    $("dm-tab-2").setAttribute("aria-selected",n===2?"true":"false");
+  }
+  function init(){
+    state=freshState();
+    paintSteps(["Nothing yet."]);
+    renderAll();
+    say("Demo ready. Four sample leads, one blocked number.");
+  }
+  $("dm-tab-1").addEventListener("click",function(){showTab(1);});
+  $("dm-tab-2").addEventListener("click",function(){showTab(2);});
+  $("dm-reset").addEventListener("click",function(){init();showTab(1);});
+  $("dm-run").addEventListener("click",runCheck);
+  $("dm-skip").addEventListener("click",function(){
+    state.clock="mon10";$("dm-clock").value="mon10";
+    say("Time skipped to the next calling window: Monday 10:00.");
+  });
+  $("dm-clock").addEventListener("change",function(){state.clock=this.value;say("Time set to "+CLOCKS[state.clock]+".");});
+  $("dm-send").addEventListener("click",function(){var ev=buildEvent("call_analyzed");state.lastEvent=ev;process(ev);});
+  $("dm-again").addEventListener("click",function(){
+    if(!state.lastEvent){paintSteps(["Send a result first, then you can send it again."]);return;}
+    process(state.lastEvent);
+  });
+  $("dm-started").addEventListener("click",function(){var ev=buildEvent("call_started");process(ev);});
+  $("dm-leads").addEventListener("change",function(e){
+    var t=e.target,id;
+    if(t.getAttribute("data-phone")){id=t.getAttribute("data-phone");var l=leadById(id);l.phone=t.value;say(id+": phone changed to \""+t.value+"\".");renderLeads();}
+    else if(t.getAttribute("data-consent")){id=t.getAttribute("data-consent");leadById(id).consent=t.value;say(id+": consent set to "+t.value+".");}
+  });
+  $("dm-leads").addEventListener("click",function(e){
+    var id=e.target.getAttribute("data-new");
+    if(id){leadById(id).status="New";say(id+": status set back to New by hand.");renderLeads();}
+  });
+  init();
+})();
+</script>
+</body>
+</html>
